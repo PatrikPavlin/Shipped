@@ -4,6 +4,7 @@
 	"private": true,
 	"type": "module",
 	"license": "MIT",
+	"author": "Patrik Pavlin (https://github.com/PatrikPavlin)",
 	"description": "A README card that says what you recently shipped, in plain sentences.",
 	"dependencies": {
 		"@anthropic-ai/sdk": "^1.25.0"

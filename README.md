@@ -116,4 +116,4 @@ Workers AI is off in local development, so you see the plain sentences unless yo
 
 ## Licence
 
-[MIT](LICENSE). The font is JetBrains Mono, under the [Apache License 2.0](public/fonts/LICENSE.txt).
+Made by [Patrik Pavlin](https://github.com/PatrikPavlin). [MIT](LICENSE). The font is JetBrains Mono, under the [Apache License 2.0](public/fonts/LICENSE.txt).
