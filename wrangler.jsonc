@@ -1,0 +1,12 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "shipped",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-08-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"assets": { "directory": "./public" },
+	"d1_databases": [{ "binding": "DB", "database_name": "shipped", "migrations_dir": "migrations" }],
+	// Cloudflare's free AI models. Remove this line to run without AI.
+	"ai": { "binding": "AI" },
+	"observability": { "enabled": true }
+}

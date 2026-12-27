@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipped: a README card of what you built</title>
+<meta name="description" content="A card for your GitHub README that says what you recently shipped, in plain sentences.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/jetbrains-mono-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header class="bar">
+	<a class="brand" href="/"><span class="brand-dot"></span>Shipped</a>
+	<a href="https://github.com/PatrikPavlin/Shipped">Source on GitHub</a>
+</header>
+
+<main class="home">
+	<h1>Show what you shipped</h1>
+	<p class="lede">A card for your GitHub README that says what you recently built, in plain sentences. It updates itself.</p>
+
+	<form id="lookup" class="lookup">
+		<label for="user">GitHub username</label>
+		<div class="lookup-row">
+			<input id="user" name="user" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="your-username" maxlength="39" required>
+			<button class="button" type="submit">Show my card</button>
+		</div>
+		<p id="status" class="status" role="status" aria-live="polite">This is a made-up example. Enter your username to see yours.</p>
+	</form>
+
+	<div class="readme" id="readme">
+		<p class="readme-bar"><span id="readme-user">example</span> / README.md</p>
+		<div class="readme-body"><img id="card" src="/example.svg" alt="Example card listing six pieces of work" width="840" height="466"></div>
+	</div>
+
+	<form id="options" class="options" aria-label="Card options">
+		<fieldset class="themes">
+			<legend>Theme</legend>
+			<label><input type="radio" name="theme" value="auto" checked><span class="swatch swatch-auto"></span>Match GitHub</label>
+			<label><input type="radio" name="theme" value="light"><span class="swatch swatch-light"></span>Light</label>
+			<label><input type="radio" name="theme" value="dark"><span class="swatch swatch-dark"></span>Dark</label>
+			<label><input type="radio" name="theme" value="midnight"><span class="swatch swatch-midnight"></span>Midnight</label>
+			<label><input type="radio" name="theme" value="sunset"><span class="swatch swatch-sunset"></span>Sunset</label>
+			<label><input type="radio" name="theme" value="forest"><span class="swatch swatch-forest"></span>Forest</label>
+			<label><input type="radio" name="theme" value="lavender"><span class="swatch swatch-lavender"></span>Lavender</label>
+		</fieldset>
+		<fieldset>
+			<legend>Accent colour</legend>
+			<label><input type="radio" name="accent" value="theme" checked>From the theme</label>
+			<label><input type="radio" name="accent" value="own">My own <input type="color" id="color" value="#1f6feb" aria-label="Pick your accent colour"></label>
+		</fieldset>
+		<fieldset>
+			<legend>Size</legend>
+			<label><input type="radio" name="size" value="full" checked>Full width</label>
+			<label><input type="radio" name="size" value="compact">Compact</label>
+		</fieldset>
+		<fieldset>
+			<legend>Sentences</legend>
+			<label><input type="radio" name="ai" value="on" checked>Written by AI</label>
+			<label><input type="radio" name="ai" value="off">Tidied titles, no AI</label>
+		</fieldset>
+	</form>
+
+	<section class="snippet" id="snippet" hidden>
+		<h2>Paste this into your README</h2>
+		<pre><code id="code"></code></pre>
+		<p class="snippet-row"><button class="button" id="copy" type="button">Copy</button><a id="history" href="/">See the full list</a></p>
+	</section>
+</main>
+
+<footer class="foot">
+	<p>Shipped reads public pull requests, releases and commits only. Clicking a card opens a page with the full list.</p>
+</footer>
+<script src="/site.js" type="module"></script>
+</body>
+</html>

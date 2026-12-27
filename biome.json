@@ -1,0 +1,7 @@
+{
+	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+	"files": {
+		"includes": ["**", "!src/fonts.ts", "!package-lock.json", "!node_modules", "!.wrangler"]
+	},
+	"formatter": { "indentStyle": "tab", "lineWidth": 100 }
+}
