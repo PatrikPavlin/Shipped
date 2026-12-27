@@ -24,6 +24,8 @@ export interface Profile {
 	items: Item[];
 	/** True while AI sentences are still being written. */
 	pending: boolean;
+	/** Which version of the AI instructions was used. */
+	writer?: number;
 }
 
 export type Lookup =

@@ -1,4 +1,5 @@
-import { hasAI, writeSentences } from "./ai";
+import { hasAI, WRITER, writeSentences } from "./ai";
+import { CARD_ITEMS } from "./card";
 import { fetchUser, pickItems } from "./github";
 import type { Env, Item, Lookup, Profile } from "./types";
 
@@ -9,6 +10,8 @@ const LEASE = 30_000;
 /** Longer than the AI can take. A card still waiting after this was cut off, so it starts again. */
 const PENDING_FOR = 60_000;
 const BATCH = 6;
+/** GitHub allows 5,000 requests an hour. The rest is kept for refreshing cards already in use. */
+const NEW_PEOPLE_PER_HOUR = 2000;
 
 /** How many items are kept for the public page. The card shows the first few. */
 export const HISTORY = 24;
@@ -32,16 +35,26 @@ export async function getProfile(env: Env, background: Background, name: string)
 	if (known) {
 		const lookup = fromRow(row);
 		const freshFor =
-			lookup.status !== "ok" ? MISSING_FOR : lookup.profile.pending ? PENDING_FOR : FRESH_FOR;
+			lookup.status !== "ok"
+				? MISSING_FOR
+				: lookup.profile.writer !== WRITER
+					? 0
+					: lookup.profile.pending
+						? PENDING_FOR
+						: FRESH_FOR;
 		if (Date.now() - row.fetched_at > freshFor && (await claim(env, login))) {
-			background(refresh(env, background, login).catch(report));
+			background(refresh(env, background, login, false).catch(report));
 		}
 		return lookup;
 	}
 
 	if (await claim(env, login)) {
 		try {
-			return await refresh(env, background, login);
+			const hour = new Date().toISOString().slice(0, 13);
+			if ((await count(env, `people ${hour}`)) > NEW_PEOPLE_PER_HOUR) {
+				throw new Error("Too many new people this hour");
+			}
+			return await refresh(env, background, login, true);
 		} catch (error) {
 			report(error);
 			await env.DB.prepare("DELETE FROM profiles WHERE login = ? AND fetched_at = 0")
@@ -86,7 +99,16 @@ async function save(env: Env, login: string, profile: Profile | null): Promise<v
 		.run();
 }
 
-async function refresh(env: Env, background: Background, login: string): Promise<Lookup> {
+/**
+ * The first visit writes only what the card shows, which saves the free AI
+ * allowance for more people. Cards that are really used get the rest later.
+ */
+async function refresh(
+	env: Env,
+	background: Background,
+	login: string,
+	isNew: boolean,
+): Promise<Lookup> {
 	const user = await fetchUser(env, login);
 	if (!user) {
 		await save(env, login, null);
@@ -95,12 +117,13 @@ async function refresh(env: Env, background: Background, login: string): Promise
 
 	const items = pickItems(user, HISTORY);
 	await addSavedSentences(env, items);
-	const unwritten = items.filter((item) => !item.ai);
+	const unwritten = (isNew ? items.slice(0, CARD_ITEMS) : items).filter((item) => !item.ai);
 	const profile: Profile = {
 		login: user.login,
 		name: user.name?.trim() || user.login,
 		items,
 		pending: hasAI(env) && unwritten.length > 0,
+		writer: WRITER,
 	};
 	await save(env, login, profile);
 	if (profile.pending) background(addNewSentences(env, login, profile, unwritten));
@@ -108,7 +131,7 @@ async function refresh(env: Env, background: Background, login: string): Promise
 }
 
 // The title is part of the key, so renaming a pull request gets a new sentence.
-const keyOf = (item: Item): string => `${item.url} ${item.title}`;
+const keyOf = (item: Item): string => `${WRITER} ${item.url} ${item.title}`;
 
 async function addSavedSentences(env: Env, items: Item[]): Promise<void> {
 	if (items.length === 0) return;
@@ -168,14 +191,19 @@ async function writeBatch(env: Env, batch: Item[]): Promise<void> {
 	if (statements.length > 0) await env.DB.batch(statements);
 }
 
-/** Counts AI calls, so a busy day can't run up a bill. */
+/** Limits AI calls, so a busy day can't run up a bill. */
 async function underDailyLimit(env: Env): Promise<boolean> {
 	const day = new Date().toISOString().slice(0, 10);
+	return (await count(env, day)) <= Number(env.AI_DAILY_LIMIT || 200);
+}
+
+/** Adds one to a counter and returns the new number. */
+async function count(env: Env, name: string): Promise<number> {
 	const row = await env.DB.prepare(
 		`INSERT INTO ai_usage (day, calls) VALUES (?, 1)
 		 ON CONFLICT (day) DO UPDATE SET calls = calls + 1 RETURNING calls`,
 	)
-		.bind(day)
+		.bind(name)
 		.first<{ calls: number }>();
-	return (row?.calls ?? 0) <= Number(env.AI_DAILY_LIMIT || 200);
+	return row?.calls ?? 0;
 }

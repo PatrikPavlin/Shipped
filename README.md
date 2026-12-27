@@ -2,17 +2,23 @@
 
 A card for your GitHub README that says what you recently built, in plain sentences. There are no stars, streaks or grades on it, and it updates itself.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/card-dark.svg">
-  <img alt="Example card listing six pieces of recent work" src="docs/card-light.svg">
-</picture>
+**[Make your card](https://shipped.pavlin-patrik.workers.dev)**
+
+<a href="https://shipped.pavlin-patrik.workers.dev/u/PatrikPavlin">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://shipped.pavlin-patrik.workers.dev/shipped/PatrikPavlin.svg?theme=dark">
+    <img alt="What PatrikPavlin recently shipped" src="https://shipped.pavlin-patrik.workers.dev/shipped/PatrikPavlin.svg?theme=light">
+  </picture>
+</a>
+
+This one is live.
 
 ## Use it
 
-Open the website, enter your GitHub username, pick a look and copy the code. It looks like this:
+Open [the website](https://shipped.pavlin-patrik.workers.dev), enter your GitHub username, pick a look and copy the code. It looks like this:
 
 ```markdown
-[![What I recently shipped](https://YOUR-SITE/shipped/USERNAME.svg)](https://YOUR-SITE/u/USERNAME)
+[![What I recently shipped](https://shipped.pavlin-patrik.workers.dev/shipped/USERNAME.svg)](https://shipped.pavlin-patrik.workers.dev/u/USERNAME)
 ```
 
 Clicking the card opens a page with up to 24 pieces of work, each linked to GitHub.
@@ -54,7 +60,7 @@ flowchart LR
 - **Fast:** cards come from the database. Old ones are refreshed in the background, so nobody waits for GitHub or the AI.
 - **Never broken:** if GitHub is down, the last card stays. If the AI fails, the sentence is made from the original title by simple rules.
 - **Checked:** an AI sentence is dropped if it is too long, has a link, or has a number that isn't in the original.
-- **Cheap:** each AI sentence is saved and reused, and there is a daily limit on AI calls.
+- **Cheap:** each AI sentence is saved and reused, a first visit only writes the six on the card, and there are limits on AI calls and new lookups.
 
 ## Run your own
 
@@ -69,7 +75,7 @@ npx wrangler secret put GITHUB_TOKEN
 
 The deploy creates the database and prints the address of your site.
 
-Once this repository is public, this button does the same from the browser:
+This button does the same from the browser:
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/PatrikPavlin/Shipped)
 

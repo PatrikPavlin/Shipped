@@ -22,12 +22,17 @@ describe("parseSentences", () => {
 					"2. Released engine 3.0.0",
 					"3. Fixed the best crash ever!",
 					`4. ${"long ".repeat(40)}`,
-					"5. ok",
+					"5. Fixed",
 					"6. <script>alert(1)</script>",
 					"9. Added something that isn't in the list",
 				].join("\n"),
 			),
 		).toEqual({});
+	});
+
+	it("leaves out sentences that lost the details of a long title", () => {
+		expect(read("3. Fixed crash")).toEqual({});
+		expect(read("3. Fixed a crash with empty config files")).toHaveProperty("2");
 	});
 
 	it("keeps underscores inside names", () => {

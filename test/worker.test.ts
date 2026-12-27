@@ -112,6 +112,14 @@ describe("the card", () => {
 		expect(await text("/shipped/ada.svg")).toContain("Added dark mode");
 	});
 
+	it("limits new people per hour but keeps known cards working", async () => {
+		await text("/shipped/ada.svg");
+		await env.DB.exec("UPDATE ai_usage SET calls = 2000 WHERE day LIKE 'people %'");
+		expect(await text("/shipped/bob.svg")).toMatch(/can&#39;t be reached/);
+		expect(await text("/shipped/ada.svg")).toContain("Ada &lt;Lovelace&gt;");
+		expect(github).toHaveBeenCalledTimes(1);
+	});
+
 	it("remembers names that don't exist", async () => {
 		github.mockImplementation(notFound);
 		expect(await text("/shipped/nobody.svg")).toContain("no GitHub user");
@@ -148,6 +156,22 @@ describe("AI", () => {
 		await vi.advanceTimersByTimeAsync(AI_TIMEOUT);
 		await result;
 		vi.useRealTimers();
+	});
+
+	it("writes the card first and the rest at the next refresh", async () => {
+		await text("/shipped/ada.svg");
+		expect(ai).toHaveBeenCalledTimes(1);
+		expect(JSON.stringify(ai.mock.calls[0])).not.toContain("Add search");
+		await makeOld("ada");
+		await text("/shipped/ada.svg");
+		expect(JSON.stringify(ai.mock.calls.slice(1))).toContain("Add search");
+	});
+
+	it("rewrites cards made with older instructions", async () => {
+		await text("/shipped/ada.svg");
+		await env.DB.exec("UPDATE profiles SET data = json_remove(data, '$.writer'), lease_until = 0");
+		await text("/shipped/ada.svg");
+		expect(github).toHaveBeenCalledTimes(2);
 	});
 
 	it("stops at the daily limit", async () => {

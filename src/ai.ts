@@ -5,12 +5,18 @@ import type { Env, Item } from "./types";
 /** Cloudflare stops background work 30 seconds after the answer, so the AI has to finish sooner. */
 export const AI_TIMEOUT = 20_000;
 
+/** Raise this after changing the instructions, and every card gets new sentences. */
+export const WRITER = 2;
+
 const SYSTEM = `You write one line for each piece of work a developer shipped. The lines appear on a small card on their GitHub profile, read by people who don't know the project.
 
 For each numbered entry, write one sentence saying what changed for the people who use the project.
 
 - Start with a past-tense verb, such as Added, Fixed, Released or Sped up.
-- Aim for 4 to 11 words, and never go over ${MAX_SENTENCE} characters.
+- Keep the details that make the work specific: which part changed, and when or where it happened. "Fixed endless recursion" is too vague. "Fixed endless recursion when predicting market impact" is right.
+- Usually write 7 to 14 words, and never go over ${MAX_SENTENCE} characters. A short title can stay short.
+- Keep the meaning exact. A fix for orders that were canceled but never forgotten is not "Fixed canceled orders".
+- If the title is already clear, only fix its grammar.
 - Be short and factual. No praise, no exclamation marks, no emoji, no markdown and no final full stop.
 - Use only facts from the entry. If it is unclear, stay close to its title.
 - Leave out ticket numbers, links, file paths and commit prefixes such as "feat:".
@@ -19,7 +25,7 @@ For each numbered entry, write one sentence saying what changed for the people w
 
 Answer with only the numbered lines, in this form:
 1. Added sign-in with Google
-2. Fixed a crash when opening large files`;
+2. Fixed a crash when opening files larger than the available memory`;
 
 export function buildPrompt(items: Item[]): string {
 	return items
@@ -36,6 +42,7 @@ export function buildPrompt(items: Item[]): string {
 		.join("\n");
 }
 
+const words = (text: string): number => text.split(/\s+/).filter(Boolean).length;
 const numbers = (text: string): string[] => text.match(/\d+(?:\.\d+)*/g) ?? [];
 
 /**
@@ -53,6 +60,8 @@ export function parseSentences(answer: string, items: Item[]): Map<number, strin
 		const sentence = (match[2] ?? "").replace(/[*`]/g, "").replace(/\.$/, "");
 		if (!item || result.has(index)) continue;
 		if (sentence.length < 8 || sentence.length > MAX_SENTENCE) continue;
+		// Three words or fewer for a longer title means the details were lost.
+		if (words(sentence) < Math.min(4, words(item.plain))) continue;
 		if (/https?:|www\.|[<>]|!$/.test(sentence)) continue;
 		const known = new Set(numbers(`${item.title} ${item.details} ${item.plain}`));
 		if (numbers(sentence).some((number) => !known.has(number))) continue;
