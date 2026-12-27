@@ -11,7 +11,7 @@
 }
 
 :root {
-	color-scheme: light dark;
+	color-scheme: dark;
 	--bg: light-dark(#fbfcfe, #0b0f15);
 	--panel: light-dark(#ffffff, #10161f);
 	--line: light-dark(#d3dce8, #2a3443);
@@ -19,6 +19,10 @@
 	--muted: light-dark(#586475, #93a1b3);
 	--accent: light-dark(#1f6feb, #58a6ff);
 	--on-accent: light-dark(#ffffff, #0b0f15);
+}
+
+[data-mode="light"] {
+	color-scheme: light;
 }
 
 *,
@@ -60,6 +64,21 @@ main,
 	gap: 1rem;
 	padding-block: 1.25rem;
 	font-size: 0.875rem;
+}
+.bar nav {
+	display: flex;
+	align-items: center;
+	gap: 1.25rem;
+}
+.mode {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--accent);
+	font: inherit;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+	cursor: pointer;
 }
 .brand {
 	display: inline-flex;

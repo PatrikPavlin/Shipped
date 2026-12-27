@@ -11,6 +11,8 @@ export interface CardOptions {
 	size: "full" | "compact";
 	/** False shows the sentences written by rules, even when there are AI ones. */
 	ai: boolean;
+	/** The fade-in. The website turns it off when it swaps one card for another. */
+	animated: boolean;
 }
 
 export const CARD_ITEMS = 6;
@@ -21,10 +23,11 @@ export function readOptions(params: URLSearchParams): CardOptions {
 	const accent = /^#?([\da-f]{3}|[\da-f]{6})$/i.exec(params.get("accent") ?? "")?.[1];
 	const hex = accent?.length === 3 ? [...accent].map((digit) => digit + digit).join("") : accent;
 	return {
-		theme: isTheme(theme) ? theme : "auto",
+		theme: isTheme(theme) ? theme : "dark",
 		...(hex && { accent: `#${hex.toLowerCase()}` }),
 		size: params.get("size") === "compact" ? "compact" : "full",
 		ai: params.get("ai") !== "off",
+		animated: params.get("animation") !== "off",
 	};
 }
 
@@ -120,6 +123,11 @@ export function wrap(text: string, columns: number, maxLines: number): string[] 
 const variables = (theme: Theme, accent?: string): string =>
 	`--from:${theme.from};--to:${theme.to};--line:${theme.line};--text:${theme.text};--muted:${theme.muted};--accent:${accent ?? theme.accent}`;
 
+const FADE_IN = `@media (prefers-reduced-motion:no-preference){
+.item{animation:in .6s ease-out backwards}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+}`;
+
 function styles(options: CardOptions): string {
 	const size = SIZES[options.size];
 	const { theme, accent } = options;
@@ -140,10 +148,7 @@ text{font-family:M,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .icon{fill:none;stroke:var(--muted);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .dot{fill:var(--from);stroke:var(--accent);stroke-width:2}
 .release{fill:var(--accent)}
-@media (prefers-reduced-motion:no-preference){
-.item{animation:in .6s ease-out backwards}
-@keyframes in{from{opacity:0;transform:translateY(6px)}}
-}`;
+${options.animated ? FADE_IN : ""}`;
 }
 
 /** The empty and error states use the same frame as a full card. */

@@ -6,6 +6,9 @@ const HOUR = 60 * 60 * 1000;
 const FRESH_FOR = 4 * HOUR;
 const MISSING_FOR = HOUR;
 const LEASE = 30_000;
+/** Longer than the AI can take. A card still waiting after this was cut off, so it starts again. */
+const PENDING_FOR = 60_000;
+const BATCH = 6;
 
 /** How many items are kept for the public page. The card shows the first few. */
 export const HISTORY = 24;
@@ -27,11 +30,13 @@ export async function getProfile(env: Env, background: Background, name: string)
 	const known = row !== null && row.fetched_at > 0;
 
 	if (known) {
-		const age = Date.now() - row.fetched_at;
-		if (age > (row.data ? FRESH_FOR : MISSING_FOR) && (await claim(env, login))) {
+		const lookup = fromRow(row);
+		const freshFor =
+			lookup.status !== "ok" ? MISSING_FOR : lookup.profile.pending ? PENDING_FOR : FRESH_FOR;
+		if (Date.now() - row.fetched_at > freshFor && (await claim(env, login))) {
 			background(refresh(env, background, login).catch(report));
 		}
-		return fromRow(row);
+		return lookup;
 	}
 
 	if (await claim(env, login)) {
@@ -120,35 +125,47 @@ async function addSavedSentences(env: Env, items: Item[]): Promise<void> {
 	}
 }
 
+/** Small batches run side by side, so the first sentences arrive within seconds. */
 async function addNewSentences(
 	env: Env,
 	login: string,
 	profile: Profile,
 	unwritten: Item[],
 ): Promise<void> {
-	try {
-		if (await underDailyLimit(env)) {
-			const sentences = await writeSentences(env, unwritten);
-			const statements: D1PreparedStatement[] = [];
-			for (const [index, sentence] of sentences) {
-				const item = unwritten[index];
-				if (!item) continue;
-				item.ai = sentence;
-				statements.push(
-					env.DB.prepare("INSERT OR REPLACE INTO sentences (key, sentence) VALUES (?, ?)").bind(
-						keyOf(item),
-						sentence,
-					),
-				);
-			}
-			if (statements.length > 0) await env.DB.batch(statements);
-		}
-	} catch (error) {
-		// The card keeps its plain sentences, and the next refresh tries again.
-		report(error);
+	const batches: Item[][] = [];
+	for (let at = 0; at < unwritten.length; at += BATCH) {
+		batches.push(unwritten.slice(at, at + BATCH));
 	}
-	profile.pending = false;
-	await save(env, login, profile);
+	let left = batches.length;
+	await Promise.all(
+		batches.map(async (batch) => {
+			try {
+				if (await underDailyLimit(env)) await writeBatch(env, batch);
+			} catch (error) {
+				// These keep their plain sentences, and the next refresh tries again.
+				report(error);
+			}
+			left--;
+			profile.pending = left > 0;
+			await save(env, login, profile);
+		}),
+	);
+}
+
+async function writeBatch(env: Env, batch: Item[]): Promise<void> {
+	const statements: D1PreparedStatement[] = [];
+	for (const [index, sentence] of await writeSentences(env, batch)) {
+		const item = batch[index];
+		if (!item) continue;
+		item.ai = sentence;
+		statements.push(
+			env.DB.prepare("INSERT OR REPLACE INTO sentences (key, sentence) VALUES (?, ?)").bind(
+				keyOf(item),
+				sentence,
+			),
+		);
+	}
+	if (statements.length > 0) await env.DB.batch(statements);
 }
 
 /** Counts AI calls, so a busy day can't run up a bill. */

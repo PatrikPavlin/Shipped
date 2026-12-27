@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shipped: a README card of what you built</title>
 <meta name="description" content="A card for your GitHub README that says what you recently shipped, in plain sentences.">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark light">
+<script src="/mode.js"></script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/jetbrains-mono-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
@@ -13,7 +14,7 @@
 <body>
 <header class="bar">
 	<a class="brand" href="/"><span class="brand-dot"></span>Shipped</a>
-	<a href="https://github.com/PatrikPavlin/Shipped">Source on GitHub</a>
+	<nav><button class="mode" type="button">Light mode</button><a href="https://github.com/PatrikPavlin/Shipped">Source on GitHub</a></nav>
 </header>
 
 <main class="home">
@@ -31,15 +32,15 @@
 
 	<div class="readme" id="readme">
 		<p class="readme-bar"><span id="readme-user">example</span> / README.md</p>
-		<div class="readme-body"><img id="card" src="/example.svg" alt="Example card listing six pieces of work" width="840" height="466"></div>
+		<div class="readme-body"><img id="card" src="/example.svg?theme=dark" alt="Example card listing six pieces of work" width="840" height="442"></div>
 	</div>
 
 	<form id="options" class="options" aria-label="Card options">
 		<fieldset class="themes">
 			<legend>Theme</legend>
-			<label><input type="radio" name="theme" value="auto" checked><span class="swatch swatch-auto"></span>Match GitHub</label>
+			<label><input type="radio" name="theme" value="auto"><span class="swatch swatch-auto"></span>Match GitHub</label>
 			<label><input type="radio" name="theme" value="light"><span class="swatch swatch-light"></span>Light</label>
-			<label><input type="radio" name="theme" value="dark"><span class="swatch swatch-dark"></span>Dark</label>
+			<label><input type="radio" name="theme" value="dark" checked><span class="swatch swatch-dark"></span>Dark</label>
 			<label><input type="radio" name="theme" value="midnight"><span class="swatch swatch-midnight"></span>Midnight</label>
 			<label><input type="radio" name="theme" value="sunset"><span class="swatch swatch-sunset"></span>Sunset</label>
 			<label><input type="radio" name="theme" value="forest"><span class="swatch swatch-forest"></span>Forest</label>

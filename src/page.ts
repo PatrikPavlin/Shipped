@@ -17,12 +17,13 @@ function layout(title: string, body: string): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeXml(title)}</title>
 <meta name="robots" content="noindex">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark light">
+<script src="/mode.js"></script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/site.css">
 </head>
 <body>
-<header class="bar"><a class="brand" href="/"><span class="brand-dot"></span>Shipped</a></header>
+<header class="bar"><a class="brand" href="/"><span class="brand-dot"></span>Shipped</a><nav><button class="mode" type="button">Light mode</button></nav></header>
 ${body}
 </body>
 </html>`;

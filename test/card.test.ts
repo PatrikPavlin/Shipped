@@ -16,17 +16,18 @@ const profile: Profile = {
 
 describe("readOptions", () => {
 	it("falls back to the defaults for unknown values", () => {
-		const defaults = { theme: "auto", size: "full", ai: true };
+		const defaults = { theme: "dark", size: "full", ai: true, animated: true };
 		expect(options()).toEqual(defaults);
 		expect(options("theme=constructor&accent=red;}&size=huge&ai=maybe")).toEqual(defaults);
 	});
 
 	it("reads every option", () => {
-		expect(options("theme=Midnight&accent=f0a&size=compact&ai=off")).toEqual({
+		expect(options("theme=Midnight&accent=f0a&size=compact&ai=off&animation=off")).toEqual({
 			theme: "midnight",
 			accent: "#ff00aa",
 			size: "compact",
 			ai: false,
+			animated: false,
 		});
 		expect(options("accent=%23A1B2C3").accent).toBe("#a1b2c3");
 	});
@@ -56,8 +57,13 @@ describe("profileCard", () => {
 	});
 
 	it("follows the viewer only in the auto theme", () => {
-		expect(profileCard(profile, options())).toContain("prefers-color-scheme:dark");
-		expect(profileCard(profile, options("theme=dark"))).not.toContain("prefers-color-scheme");
+		expect(profileCard(profile, options("theme=auto"))).toContain("prefers-color-scheme:dark");
+		expect(profileCard(profile, options())).not.toContain("prefers-color-scheme");
+	});
+
+	it("can leave out the fade-in", () => {
+		expect(profileCard(profile, options())).toContain("@keyframes");
+		expect(profileCard(profile, options("animation=off"))).not.toContain("@keyframes");
 	});
 
 	it("explains an empty card", () => {

@@ -2,6 +2,9 @@ import Anthropic from "@anthropic-ai/sdk";
 import { MAX_SENTENCE } from "./text";
 import type { Env, Item } from "./types";
 
+/** Cloudflare stops background work 30 seconds after the answer, so the AI has to finish sooner. */
+export const AI_TIMEOUT = 20_000;
+
 const SYSTEM = `You write one line for each piece of work a developer shipped. The lines appear on a small card on their GitHub profile, read by people who don't know the project.
 
 For each numbered entry, write one sentence saying what changed for the people who use the project.
@@ -59,7 +62,11 @@ export function parseSentences(answer: string, items: Item[]): Map<number, strin
 }
 
 async function askClaude(env: Env, prompt: string): Promise<string> {
-	const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, timeout: 25_000, maxRetries: 0 });
+	const client = new Anthropic({
+		apiKey: env.ANTHROPIC_API_KEY,
+		timeout: AI_TIMEOUT,
+		maxRetries: 0,
+	});
 	const response = await client.beta.messages.create({
 		model: env.CLAUDE_MODEL || "claude-opus-5-6",
 		max_tokens: 4000,
@@ -76,12 +83,12 @@ async function askClaude(env: Env, prompt: string): Promise<string> {
 }
 
 async function askWorkersAI(ai: NonNullable<Env["AI"]>, env: Env, prompt: string): Promise<string> {
-	const answer = (await ai.run(env.WORKERS_AI_MODEL || "@cf/google/gemma-4-26b-a4b-it", {
+	const answer = (await ai.run(env.WORKERS_AI_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
 		messages: [
 			{ role: "system", content: SYSTEM },
 			{ role: "user", content: prompt },
 		],
-		max_completion_tokens: 3000,
+		max_tokens: 1000,
 	})) as {
 		// Older models answer with `response`, newer ones in the chat completion format.
 		response?: unknown;
@@ -98,9 +105,17 @@ export const hasAI = (env: Env): boolean => Boolean(env.ANTHROPIC_API_KEY || env
 export async function writeSentences(env: Env, items: Item[]): Promise<Map<number, string>> {
 	const prompt = buildPrompt(items);
 	const answer = env.ANTHROPIC_API_KEY
-		? await askClaude(env, prompt)
+		? askClaude(env, prompt)
 		: env.AI
-			? await askWorkersAI(env.AI, env, prompt)
+			? askWorkersAI(env.AI, env, prompt)
 			: "";
-	return parseSentences(answer, items);
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const tooSlow = new Promise<never>((_, reject) => {
+		timer = setTimeout(() => reject(new Error("The AI took too long")), AI_TIMEOUT);
+	});
+	try {
+		return parseSentences(await Promise.race([answer, tooSlow]), items);
+	} finally {
+		clearTimeout(timer);
+	}
 }

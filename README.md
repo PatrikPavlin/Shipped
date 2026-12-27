@@ -17,12 +17,13 @@ Open the website, enter your GitHub username, pick a look and copy the code. It 
 
 Clicking the card opens a page with up to 24 pieces of work, each linked to GitHub.
 
-| Option   | Values                                                              | Default         |
-| -------- | ------------------------------------------------------------------- | --------------- |
-| `theme`  | `auto`, `light`, `dark`, `midnight`, `sunset`, `forest`, `lavender` | `auto`          |
-| `accent` | A hex colour without the `#`, such as `ff66cc`                      | The theme's own |
-| `size`   | `full` (840 pixels wide), `compact` (420 pixels wide)               | `full`          |
-| `ai`     | `on`, `off`                                                         | `on`            |
+| Option      | Values                                                              | Default         |
+| ----------- | ------------------------------------------------------------------- | --------------- |
+| `theme`     | `auto`, `light`, `dark`, `midnight`, `sunset`, `forest`, `lavender` | `dark`          |
+| `accent`    | A hex colour without the `#`, such as `ff66cc`                      | The theme's own |
+| `size`      | `full` (840 pixels wide), `compact` (420 pixels wide)               | `full`          |
+| `ai`        | `on`, `off`                                                         | `on`            |
+| `animation` | `on`, `off`                                                         | `on`            |
 
 For example: `/shipped/USERNAME.svg?theme=midnight&size=compact`
 
@@ -82,11 +83,11 @@ Once this repository is public, this button does the same from the browser:
 
 These can be set under `vars` in `wrangler.jsonc`:
 
-| Name               | Meaning                      | Default                         |
-| ------------------ | ---------------------------- | ------------------------------- |
-| `AI_DAILY_LIMIT`   | The most AI calls in one day | `200`                           |
-| `CLAUDE_MODEL`     | The Claude model             | `claude-opus-5-6`               |
-| `WORKERS_AI_MODEL` | The Workers AI model         | `@cf/google/gemma-4-26b-a4b-it` |
+| Name               | Meaning                      | Default                                    |
+| ------------------ | ---------------------------- | ------------------------------------------ |
+| `AI_DAILY_LIMIT`   | The most AI calls in one day | `200`                                      |
+| `CLAUDE_MODEL`     | The Claude model             | `claude-opus-5-6`                          |
+| `WORKERS_AI_MODEL` | The Workers AI model         | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` |
 
 ## Develop
 

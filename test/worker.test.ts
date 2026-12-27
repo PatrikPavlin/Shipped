@@ -5,6 +5,8 @@ import {
 	waitOnExecutionContext,
 } from "cloudflare:test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AI_TIMEOUT, writeSentences } from "../src/ai";
+import { pickItems } from "../src/github";
 import worker from "../src/index";
 import type { Env } from "../src/types";
 import { busyUser } from "./fixtures";
@@ -125,6 +127,27 @@ describe("AI", () => {
 		const { response } = await get("/shipped/ada.svg");
 		expect(response.headers.get("cache-control")).toContain("max-age=1800");
 		expect(await response.text()).toContain("Added dark mode");
+	});
+
+	it("starts again when writing was cut off", async () => {
+		await text("/shipped/ada.svg");
+		await env.DB.exec(
+			"UPDATE profiles SET data = json_set(data, '$.pending', json('true')), fetched_at = fetched_at - 61000, lease_until = 0",
+		);
+		await text("/shipped/ada.svg");
+		expect(github).toHaveBeenCalledTimes(2);
+		const { response } = await get("/shipped/ada.svg");
+		expect(response.headers.get("cache-control")).toContain("max-age=1800");
+	});
+
+	it("gives up on a slow AI before Cloudflare stops the work", async () => {
+		vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+		ai.mockReturnValue(new Promise(() => {}));
+		const written = writeSentences(env, pickItems(busyUser(), 6));
+		const result = expect(written).rejects.toThrow("too long");
+		await vi.advanceTimersByTimeAsync(AI_TIMEOUT);
+		await result;
+		vi.useRealTimers();
 	});
 
 	it("stops at the daily limit", async () => {

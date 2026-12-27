@@ -83,7 +83,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 				"content-type": "text/html; charset=utf-8",
 				"cache-control": cacheFor(result),
 				"content-security-policy":
-					"default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'",
+					"default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'",
 				"x-content-type-options": "nosniff",
 			},
 		});
